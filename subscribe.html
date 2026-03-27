@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Plan | 30 Days to Thrive</title>
+    <meta name="description" content="Choose a plan that feels right for you. Go at your own pace with free tools or get extra support with our gentle premium plan.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- GSAP -->
+    <script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
+
+    <!-- Custom Theme -->
+    <link rel="stylesheet" href="theme.css">
+
+    <style>
+        @font-face {
+            font-family: 'TAN Meringue';
+            src: url('TAN-Meringue-Font/TAN-Meringue-Font/TAN MERINGUE.woff2') format('woff2'),
+                 url('TAN-Meringue-Font/TAN-Meringue-Font/TAN MERINGUE.ttf') format('truetype');
+            font-weight: normal; font-style: normal; font-display: swap;
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body { height: 100%; }
+
+        body {
+            margin: 0;
+            background: var(--bg-base);
+            min-height: 100vh;
+            color: var(--text-main);
+            font-family: 'Inter', -apple-system, sans-serif;
+            overflow-x: hidden;
+            opacity: 0;
+        }
+
+        /* ═══════════════════════════════
+           ANIMATED BACKGROUND
+        ═══════════════════════════════ */
+        .parallax-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(160deg, #FFF9E6 0%, #F0EAFF 35%, #E8F4FD 65%, #FFF0EB 100%);
+            z-index: -2;
+        }
+
+        .bg-layer { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+
+        .bg-glow {
+            position: absolute; z-index: 2;
+            top: 30%; left: 50%;
+            width: 700px; height: 700px;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, rgba(230, 224, 248, 0.35) 0%, transparent 70%);
+            pointer-events: none;
+            animation: glowPulse 10s ease-in-out infinite;
+        }
+
+        .bg-glow-2 {
+            position: absolute; z-index: 2;
+            top: 60%; left: 30%;
+            width: 500px; height: 500px;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, rgba(255,212,192, 0.2) 0%, transparent 70%);
+            pointer-events: none;
+            animation: glowPulse 12s ease-in-out infinite reverse;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+            50%      { opacity: 1;   transform: translate(-50%, -50%) scale(1.15); }
+        }
+
+        .bg-light {
+            position: absolute; inset: 0; z-index: 3;
+            pointer-events: none;
+            background: linear-gradient(
+                115deg,
+                transparent 0%, transparent 35%,
+                rgba(255,255,255,0.3) 45%,
+                rgba(255,255,255,0.5) 50%,
+                rgba(255,255,255,0.3) 55%,
+                transparent 65%, transparent 100%
+            );
+            background-size: 300% 100%;
+            animation: lightSweep 12s ease-in-out infinite;
+        }
+
+        @keyframes lightSweep {
+            0%, 100% { background-position: 150% 0; }
+            50%      { background-position: -50% 0; }
+        }
+
+        #particleCanvas {
+            position: absolute; inset: 0; z-index: 4;
+            pointer-events: none;
+            width: 100%; height: 100%;
+        }
+
+        /* ═══════════════════════════════
+           PAGE STRUCTURE
+        ═══════════════════════════════ */
+        .page { position: relative; z-index: 5; min-height: 100vh; }
+
+        .subscribe-hero {
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: flex-start;
+            padding: 7rem 1.5rem 5rem;
+        }
+
+        /* ═══════════════════════════════
+           BACK BUTTON
+        ═══════════════════════════════ */
+        .back-btn {
+            position: fixed; top: 2rem; left: 2rem;
+            color: var(--text-muted);
+            font-size: 0.78rem; font-weight: 500;
+            display: flex; align-items: center; gap: 0.4rem;
+            transition: color 0.3s, transform 0.3s;
+            cursor: pointer; z-index: 60;
+            letter-spacing: 0.12em; text-transform: uppercase;
+            text-decoration: none; border: none; background: none;
+        }
+        .back-btn:hover { color: var(--text-main); transform: translateX(-5px); }
+
+        /* ═══════════════════════════════
+           REASSURANCE BANNER
+        ═══════════════════════════════ */
+        .reassurance-strip {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-bottom: 3.5rem;
+            opacity: 0;
+        }
+        .reassurance-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            letter-spacing: 0.06em;
+        }
+        .reassurance-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* ═══════════════════════════════
+           PLAN CARDS
+        ═══════════════════════════════ */
+        .plans-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            max-width: 56rem;
+            width: 100%;
+            align-items: stretch;
+        }
+
+        @media (max-width: 768px) {
+            .plans-container { grid-template-columns: 1fr; max-width: 28rem; }
+        }
+
+        .plan-card {
+            border-radius: 28px;
+            padding: 2.75rem 2.25rem 2.5rem;
+            border: 1px solid var(--border-soft);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s cubic-bezier(0.23,1,0.32,1), box-shadow 0.4s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .plan-card::before {
+            content: "";
+            position: absolute; inset: 0;
+            background: radial-gradient(600px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,0.6), transparent 40%);
+            opacity: 0; transition: opacity 0.4s; pointer-events: none;
+        }
+        .plan-card:hover::before { opacity: 1; }
+
+        .plan-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 24px 48px rgba(0,0,0,0.05), 0 0 40px rgba(255,255,255,0.3);
+        }
+
+        /* Free Plan */
+        .plan-free {
+            background: rgba(255,255,255,0.65);
+            backdrop-filter: blur(16px);
+        }
+
+        /* Premium Plan */
+        .plan-premium {
+            background: linear-gradient(155deg, rgba(230,224,248,0.55) 0%, rgba(255,212,192,0.35) 50%, rgba(255,244,194,0.4) 100%);
+            backdrop-filter: blur(16px);
+            border-color: rgba(230,224,248,0.3);
+        }
+
+        .plan-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.35rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            width: fit-content;
+        }
+
+        .badge-free {
+            background: var(--color-sage-green);
+            color: #4A6741;
+        }
+
+        .badge-premium {
+            background: linear-gradient(135deg, var(--color-dusty-lavender), var(--color-muted-peach));
+            color: #5B4A6B;
+        }
+
+        .plan-name {
+            font-family: 'TAN Meringue', 'Bodoni Moda', serif;
+            font-size: 1.6rem;
+            margin-bottom: 0.4rem;
+            letter-spacing: -0.01em;
+        }
+
+        .plan-tagline {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.05rem;
+            color: var(--text-muted);
+            font-style: italic;
+            font-weight: 300;
+            margin-bottom: 1.75rem;
+            line-height: 1.5;
+        }
+
+        .plan-price {
+            display: flex;
+            align-items: baseline;
+            gap: 0.3rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .price-amount {
+            font-family: 'TAN Meringue', serif;
+            font-size: 2.4rem;
+            letter-spacing: -0.02em;
+        }
+
+        .price-period {
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            font-weight: 300;
+        }
+
+        .price-note {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+
+        .plan-divider {
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(to right, transparent, rgba(0,0,0,0.06), transparent);
+            margin-bottom: 1.75rem;
+        }
+
+        .features-label {
+            font-size: 0.68rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .feature-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 2rem 0;
+            flex-grow: 1;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.7rem;
+            padding: 0.55rem 0;
+            font-size: 0.88rem;
+            color: var(--text-main);
+            font-weight: 300;
+            line-height: 1.5;
+        }
+
+        .feature-check {
+            width: 18px; height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .check-free {
+            background: var(--color-sage-green);
+        }
+
+        .check-premium {
+            background: linear-gradient(135deg, var(--color-dusty-lavender), var(--color-muted-peach));
+        }
+
+        .feature-check svg {
+            width: 10px; height: 10px;
+        }
+
+        /* ═══════════════════════════════
+           CTA BUTTONS
+        ═══════════════════════════════ */
+        .cta-btn {
+            display: block;
+            width: 100%;
+            padding: 0.95rem 1.5rem;
+            border-radius: 9999px;
+            text-align: center;
+            font-weight: 500;
+            font-size: 0.85rem;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            border: none;
+            transition: all 0.35s cubic-bezier(0.23,1,0.32,1);
+            text-decoration: none;
+        }
+
+        .cta-free {
+            background: rgba(255,255,255,0.7);
+            color: var(--text-main);
+            border: 1px solid rgba(0,0,0,0.08);
+        }
+        .cta-free:hover {
+            background: rgba(255,255,255,0.95);
+            transform: scale(1.02);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+        }
+
+        .cta-premium {
+            background: linear-gradient(135deg, #C4B5E0, #E8B4B8);
+            color: #3D2E50;
+            box-shadow: 0 6px 20px rgba(196, 181, 224, 0.3);
+        }
+        .cta-premium:hover {
+            transform: scale(1.03);
+            box-shadow: 0 12px 32px rgba(196, 181, 224, 0.4);
+        }
+
+        /* ═══════════════════════════════
+           GENTLE NOTE AT BOTTOM
+        ═══════════════════════════════ */
+        .gentle-note {
+            max-width: 36rem;
+            text-align: center;
+            margin-top: 3rem;
+            padding: 1.75rem 2rem;
+            background: rgba(255,255,255,0.4);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .gentle-note p {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.05rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+            font-style: italic;
+            font-weight: 400;
+        }
+
+        .gentle-note .note-heading {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.68rem;
+            font-style: normal;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            opacity: 0.6;
+            margin-bottom: 0.6rem;
+            font-weight: 500;
+        }
+
+        /* ═══════════════════════════════
+           FLOATING DECORATIVE SHAPES
+        ═══════════════════════════════ */
+        .float-shape {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.12;
+        }
+
+        .shape-1 {
+            width: 280px; height: 280px;
+            top: 10%; right: -60px;
+            background: var(--color-dusty-lavender);
+            animation: floatShape 18s ease-in-out infinite;
+        }
+
+        .shape-2 {
+            width: 200px; height: 200px;
+            bottom: 15%; left: -40px;
+            background: var(--color-muted-peach);
+            animation: floatShape 22s ease-in-out infinite reverse;
+        }
+
+        .shape-3 {
+            width: 150px; height: 150px;
+            top: 55%; right: 10%;
+            background: var(--color-sage-green);
+            animation: floatShape 15s ease-in-out infinite;
+            animation-delay: -5s;
+        }
+
+        @keyframes floatShape {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-20px) rotate(3deg); }
+            50% { transform: translateY(-10px) rotate(-2deg); }
+            75% { transform: translateY(-25px) rotate(1deg); }
+        }
+
+        /* ═══════════════════════════════
+           PREMIUM SHIMMER BORDER
+        ═══════════════════════════════ */
+        .plan-premium::after {
+            content: "";
+            position: absolute;
+            inset: -1px;
+            border-radius: 28px;
+            padding: 1px;
+            background: linear-gradient(135deg, 
+                transparent 0%, 
+                rgba(196,181,224,0.3) 25%, 
+                rgba(232,180,184,0.3) 50%, 
+                rgba(255,244,194,0.3) 75%, 
+                transparent 100%
+            );
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            animation: shimmerBorder 6s ease-in-out infinite;
+        }
+
+        @keyframes shimmerBorder {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.8; }
+        }
+
+        /* ═══════════════════════════════
+           GENTLE IDLE FLOAT
+        ═══════════════════════════════ */
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        .plan-card.floating {
+            animation: gentleFloat 6s ease-in-out infinite;
+        }
+        .plan-card.floating:nth-child(2) {
+            animation-delay: -3s;
+        }
+
+        /* ═══════════════════════════════
+           COMPARISON TOGGLE (mobile)
+        ═══════════════════════════════ */
+        .compare-section {
+            max-width: 56rem;
+            width: 100%;
+            margin-top: 3rem;
+        }
+
+        .compare-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: rgba(255,255,255,0.5);
+            border-radius: 20px;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .compare-table th {
+            padding: 1.25rem 1.5rem;
+            font-size: 0.68rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-align: left;
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+        }
+
+        .compare-table th:not(:first-child) {
+            text-align: center;
+        }
+
+        .compare-table td {
+            padding: 1rem 1.5rem;
+            font-size: 0.88rem;
+            font-weight: 300;
+            color: var(--text-main);
+            border-bottom: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .compare-table td:not(:first-child) {
+            text-align: center;
+        }
+
+        .compare-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .compare-table .table-check {
+            display: inline-flex;
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .compare-table .table-check.yes {
+            background: var(--color-sage-green);
+        }
+
+        .compare-table .table-check.premium-yes {
+            background: linear-gradient(135deg, var(--color-dusty-lavender), var(--color-muted-peach));
+        }
+
+        .compare-table .table-dash {
+            color: rgba(0,0,0,0.15);
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 768px) {
+            .compare-section { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ═══ FLOATING SHAPES ═══ -->
+<div class="float-shape shape-1"></div>
+<div class="float-shape shape-2"></div>
+<div class="float-shape shape-3"></div>
+
+<!-- ═══ ANIMATED BACKGROUND ═══ -->
+<div class="parallax-bg"></div>
+<div class="bg-layer">
+    <div class="bg-glow"></div>
+    <div class="bg-glow-2"></div>
+    <div class="bg-light"></div>
+    <canvas id="particleCanvas"></canvas>
+</div>
+
+<!-- ═══ PAGE CONTENT ═══ -->
+<div class="page">
+
+    <button onclick="exitPage('dashboard.html')" class="back-btn" id="backBtn">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+             stroke-width="2" stroke="currentColor" class="w-4 h-4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/>
+        </svg>
+        Back
+    </button>
+
+    <section class="subscribe-hero">
+
+        <!-- Header -->
+        <div class="text-center max-w-2xl mb-6 header-block" id="heroHeader" style="opacity:0;">
+            <nav class="crumb text-xs font-medium mb-5 tracking-widest uppercase flex justify-center items-center gap-2" style="color:#6b7280;">
+                <a href="index.html" style="color:#6b7280; text-decoration:none; transition: color 0.3s;">Home</a>
+                <span style="color:#9ca3af;">/</span>
+                <a href="dashboard.html" style="color:#6b7280; text-decoration:none; transition: color 0.3s;">Dashboard</a>
+                <span style="color:#9ca3af;">/</span>
+                <span style="color:#374151;">Your Plan</span>
+            </nav>
+            <h1 class="font-display hero-title" style="font-size: clamp(2.2rem, 5vw, 3.8rem); letter-spacing:-0.025em;">
+                Choose What<br>Feels Right
+            </h1>
+            <p class="font-editorial text-lg md:text-xl leading-relaxed font-light" style="color:var(--text-muted); font-style:italic; max-width:32rem; margin:0 auto;">
+                There is no wrong choice here. Start free and explore, or get a little extra support whenever you are ready.
+            </p>
+        </div>
+
+        <!-- Reassurance Strip -->
+        <div class="reassurance-strip" id="reassuranceStrip">
+            <div class="reassurance-item">
+                <div class="reassurance-dot" style="background: var(--color-sage-green);"></div>
+                <span>Go at your own pace</span>
+            </div>
+            <div class="reassurance-item">
+                <div class="reassurance-dot" style="background: var(--color-dusty-lavender);"></div>
+                <span>Cancel anytime, no questions</span>
+            </div>
+            <div class="reassurance-item">
+                <div class="reassurance-dot" style="background: var(--color-muted-peach);"></div>
+                <span>Designed to help you feel better, not pressured</span>
+            </div>
+        </div>
+
+        <!-- Plan Cards -->
+        <div class="plans-container" id="plansContainer">
+
+            <!-- FREE PLAN -->
+            <div class="plan-card plan-free" id="planFree">
+                <div class="plan-badge badge-free">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#4A6741" stroke-width="2.5" stroke-linecap="round"><path d="M12 3v18M5.5 8.5c3-4 10-4 13 0M5.5 15.5c3 4 10 4 13 0"/></svg>
+                    Gentle Start
+                </div>
+                <h2 class="plan-name">Free</h2>
+                <p class="plan-tagline">Everything you need to begin your journey of self-discovery and healing.</p>
+                <div class="plan-price">
+                    <span class="price-amount">$0</span>
+                    <span class="price-period">/ forever</span>
+                </div>
+                <p class="price-note">No credit card needed</p>
+                <div class="plan-divider"></div>
+                <span class="features-label">What you will get</span>
+                <ul class="feature-list">
+                    <li class="feature-item">
+                        <span class="feature-check check-free">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#4A6741" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        </span>
+                        Daily reflective journaling
+                    </li>
+                    <li class="feature-item">
+                        <span class="feature-check check-free">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#4A6741" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        </span>
+                        Mood tracking and emotional check-ins
+                    </li>
+                    <li class="feature-item">
+                        <span class="feature-check check-free">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#4A6741" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        </span>
+                        Basic breathing exercises
+                    </li>
+                    <li class="feature-item">
+                        <span class="feature-check check-free">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#4A6741" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        </span>
+                        Community affirmation wall
+                    </li>
+                    <li class="feature-item">
+                        <span class="feature-check check-free">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#4A6741" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        </span>
+                        Progress photo gallery
+                    </li>
+                </ul>
+                <button class="cta-btn cta-free" id="ctaFree" onclick="exitPage('dashboard.html')">
+                    Continue exploring
+                </button>
+            </div>
+
+            <!-- PREMIUM PLAN -->
+            <div class="plan-card plan-premium" id="planPremium">
+                <div class="plan-badge badge-premium">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#5B4A6B" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                    Extra Support
+                </div>
+                <h2 class="plan-name">Premium</h2>
+                <p class="plan-tagline">Extra support when you need it. Deeper guidance, structured routines, and emotional support tools.</p>
+                <div class="plan-price">
+                    <span class="price-amount">$9</span>
+                    <span class="price-period">/ month</span>
+                </div>
+                <p class="price-note">Less than a cup of coffee a week</p>
+                <div class="plan-divider"></div>
+                <span class="features-label">Everything in Free, plus</span>
+                <ul class="feature-list">
+                    <li class="feature-item">
+                        <span class="feature-check check-premium">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#5B4A6B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        </span>
+                        Personalized 30-day wellness routines
+                    </li>
+                    <li class="feature-item">
+                        <span class="feature-check check-premium">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#5B4A6B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        </span>
+                        The Dual You AI decision clarity tool
+                    </li>
+                    <li class="feature-item">
+                        <span class="feature-check check-premium">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#5B4A6B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        </span>
+                        Guided sleep and deep meditation library
+                    </li>
+                    <li class="feature-item">
+                        <span class="feature-check check-premium">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#5B4A6B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        </span>
+                        Emotional pattern insights and weekly reports
+                    </li>
+                    <li class="feature-item">
+                        <span class="feature-check check-premium">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#5B4A6B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        </span>
+                        Priority access to new wellness tools
+                    </li>
+                    <li class="feature-item">
+                        <span class="feature-check check-premium">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#5B4A6B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        </span>
+                        Ad-free, distraction-free experience
+                    </li>
+                </ul>
+                <button class="cta-btn cta-premium" id="ctaPremium">
+                    Start your gentle reset
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="compare-section" id="compareSection" style="opacity:0;">
+            <table class="compare-table">
+                <thead>
+                    <tr>
+                        <th style="width:50%;">Feature</th>
+                        <th>Free</th>
+                        <th>Premium</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Daily reflective journal</td>
+                        <td><span class="table-check yes"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#4A6741" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></span></td>
+                        <td><span class="table-check premium-yes"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#5B4A6B" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></span></td>
+                    </tr>
+                    <tr>
+                        <td>Mood tracking</td>
+                        <td><span class="table-check yes"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#4A6741" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></span></td>
+                        <td><span class="table-check premium-yes"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#5B4A6B" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></span></td>
+                    </tr>
+                    <tr>
+                        <td>Breathing exercises</td>
+                        <td><span class="table-check yes"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#4A6741" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></span></td>
+                        <td><span class="table-check premium-yes"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#5B4A6B" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></span></td>
+                    </tr>
+                    <tr>
+                        <td>Community affirmations</td>
+                        <td><span class="table-check yes"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#4A6741" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></span></td>
+                        <td><span class="table-check premium-yes"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#5B4A6B" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></span></td>
+                    </tr>
+                    <tr>
+                        <td>Personalized 30-day routines</td>
+                        <td><span class="table-dash">&mdash;</span></td>
+                        <td><span class="table-check premium-yes"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#5B4A6B" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></span></td>
+                    </tr>
+                    <tr>
+                        <td>The Dual You AI tool</td>
+                        <td><span class="table-dash">&mdash;</span></td>
+                        <td><span class="table-check premium-yes"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#5B4A6B" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></span></td>
+                    </tr>
+                    <tr>
+                        <td>Guided sleep meditations</td>
+                        <td><span class="table-dash">&mdash;</span></td>
+                        <td><span class="table-check premium-yes"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#5B4A6B" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></span></td>
+                    </tr>
+                    <tr>
+                        <td>Emotional pattern insights</td>
+                        <td><span class="table-dash">&mdash;</span></td>
+                        <td><span class="table-check premium-yes"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#5B4A6B" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></span></td>
+                    </tr>
+                    <tr>
+                        <td>Ad-free experience</td>
+                        <td><span class="table-dash">&mdash;</span></td>
+                        <td><span class="table-check premium-yes"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#5B4A6B" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Gentle Note -->
+        <div class="gentle-note" id="gentleNote" style="opacity:0;">
+            <p class="note-heading">A gentle reminder</p>
+            <p>
+                This is your space, and your pace matters most. The free plan is not a trial &mdash; 
+                it is a complete, caring experience. Premium simply adds a little more support 
+                for when you feel ready. Either way, we are glad you are here.
+            </p>
+        </div>
+
+    </section>
+</div>
+
+<script>
+/* ═══════════════════════════════════════
+   PARTICLES
+═══════════════════════════════════════ */
+const canvas = document.getElementById('particleCanvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+const pColors = ['#FFF4C2', '#DCEEFF', '#FFD6C9', '#DDEAD1', '#E6E0F8'];
+
+for (let i = 0; i < 35; i++) {
+    particles.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 2 + 0.5,
+        vy: -(Math.random() * 0.2 + 0.05),
+        vx: (Math.random() - 0.5) * 0.12,
+        opacity: Math.random() * 0.35 + 0.15,
+        color: pColors[Math.floor(Math.random() * pColors.length)]
+    });
+}
+
+function drawParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -10) { p.y = canvas.height + 10; p.x = Math.random() * canvas.width; }
+        if (p.x < -10) p.x = canvas.width + 10;
+        if (p.x > canvas.width + 10) p.x = -10;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = p.opacity;
+        ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+/* ═══════════════════════════════════════
+   GSAP ANIMATIONS
+═══════════════════════════════════════ */
+gsap.to("body", { opacity: 1, duration: 0.6, ease: "power2.out" });
+
+// Header
+gsap.to("#heroHeader", {
+    opacity: 1, y: 0, duration: 0.9, delay: 0.15,
+    ease: "power3.out"
+});
+gsap.from("#heroHeader", {
+    y: -35, duration: 0.9, delay: 0.15,
+    ease: "power3.out"
+});
+
+// Reassurance strip
+gsap.to("#reassuranceStrip", {
+    opacity: 1, duration: 0.7, delay: 0.5,
+    ease: "power2.out"
+});
+
+// Plan cards - soft stagger reveal
+const planCards = document.querySelectorAll('.plan-card');
+planCards.forEach((card, i) => {
+    gsap.from(card, {
+        y: 40, opacity: 0, scale: 0.97,
+        duration: 0.8, delay: 0.6 + (i * 0.15),
+        ease: "power3.out",
+        onComplete: () => { card.classList.add('floating'); }
+    });
+});
+
+// Comparison table
+gsap.to("#compareSection", {
+    opacity: 1, duration: 0.8, delay: 1.2,
+    ease: "power2.out"
+});
+
+// Gentle note
+gsap.to("#gentleNote", {
+    opacity: 1, duration: 0.8, delay: 1.5,
+    ease: "power2.out"
+});
+
+/* ═══════════════════════════════════════
+   CARD HOVER SPOTLIGHT
+═══════════════════════════════════════ */
+planCards.forEach(card => {
+    card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        card.style.setProperty('--my', `${e.clientY - r.top}px`);
+    });
+});
+
+/* ═══════════════════════════════════════
+   PREMIUM CTA - Gentle Confirmation
+═══════════════════════════════════════ */
+document.getElementById('ctaPremium').addEventListener('click', function() {
+    const btn = this;
+    btn.style.transition = 'all 0.5s ease';
+    btn.textContent = 'Welcome aboard';
+    btn.style.background = 'linear-gradient(135deg, #DDEAD1, #C4B5E0)';
+    btn.style.transform = 'scale(1.05)';
+    
+    setTimeout(() => {
+        btn.textContent = 'Start your gentle reset';
+        btn.style.background = '';
+        btn.style.transform = '';
+    }, 2500);
+});
+
+/* ═══════════════════════════════════════
+   EXIT PAGE (matches project pattern)
+═══════════════════════════════════════ */
+window.exitPage = function(url) {
+    gsap.to("#heroHeader", { opacity: 0, y: -25, duration: 0.35, ease: "power2.inOut" });
+    gsap.to("#reassuranceStrip", { opacity: 0, duration: 0.3, ease: "power2.inOut" });
+
+    planCards.forEach((card, i) => {
+        card.classList.remove('floating');
+        card.style.animation = 'none';
+        gsap.to(card, {
+            y: 30, opacity: 0, scale: 0.96,
+            duration: 0.4, delay: i * 0.06,
+            ease: "power3.inOut"
+        });
+    });
+
+    gsap.to("#compareSection", { opacity: 0, duration: 0.3, ease: "power2.inOut" });
+    gsap.to("#gentleNote", { opacity: 0, y: 15, duration: 0.3, ease: "power2.inOut" });
+
+    gsap.to("body", {
+        opacity: 0, duration: 0.4, delay: 0.35,
+        ease: "power2.inOut",
+        onComplete: () => { window.location.href = url; }
+    });
+
+    setTimeout(() => { window.location.href = url; }, 1200);
+}
+</script>
+
+<script src="cursor.js"></script>
+
+</body>
+</html>

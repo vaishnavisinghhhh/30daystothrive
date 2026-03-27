@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health & Vitals | 30 Days to Thrive</title>
+
+    <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- GSAP -->
+    <script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Custom Theme -->
+    <link rel="stylesheet" href="theme.css">
+
+    <style>
+        @font-face {
+            font-family: 'TAN Meringue';
+            src: url('TAN-Meringue-Font/TAN-Meringue-Font/TAN MERINGUE.woff2') format('woff2'),
+                 url('TAN-Meringue-Font/TAN-Meringue-Font/TAN MERINGUE.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        .font-display { font-family: 'TAN Meringue', 'Didot', serif; }
+        .font-editorial { font-family: 'Cormorant Garamond', 'Garamond', serif; }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: 'Inter', -apple-system, sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            opacity: 0;
+            margin: 0;
+        }
+
+        .bg-glow {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(255, 244, 194, 0.4) 0%, transparent 70%);
+            transform: translate(-50%, -50%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Glassmorphic Card Base */
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-soft);
+            backdrop-filter: blur(20px);
+            border-radius: 1.8rem;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s, border-color 0.4s;
+            box-shadow: var(--shadow-light);
+        }
+
+        .metric-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 320px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+        }
+
+        .glass-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-medium); }
+
+        /* Go back button */
+        .back-btn {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: color 0.3s, transform 0.3s;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .back-btn:hover {
+            color: var(--text-main);
+            transform: translateX(-5px);
+        }
+
+        /* Circular Progress styling */
+        .ring-container {
+            width: 140px; height: 140px; margin: 0 auto;
+            position: relative;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%;
+            background: conic-gradient(var(--fill-color) var(--percentage), rgba(0,0,0,0.03) 0);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+
+        .ring-container::before {
+            content: "";
+            position: absolute;
+            inset: 12px;
+            border-radius: 50%;
+            background: white;
+            z-index: 1;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        }
+
+        .ring-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+
+        .ring-container:hover {
+            transform: scale(1.05) rotate(5deg);
+        }
+
+        /* Specific Cards Theming */
+        .card-steps:focus-within, .card-steps:hover { border-color: var(--color-sage-green); }
+        .card-calories:focus-within, .card-calories:hover { border-color: var(--color-muted-peach); }
+        .card-sleep:focus-within, .card-sleep:hover { border-color: var(--color-dusty-lavender); }
+        .card-water:focus-within, .card-water:hover { border-color: var(--color-soft-sky-blue); }
+
+        /* Remove input arrows */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+
+        /* ═══════════════════════════════
+           MONTHLY PIE GRID (30-DAY VIEW)
+        ═══════════════════════════════ */
+        .month-stage {
+            position: relative;
+            width: 100%;
+            min-height: 800px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 3rem;
+            z-index: 20;
+        }
+
+        .month-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2rem;
+            width: 100%;
+            max-width: 1200px;
+            justify-items: center;
+        }
+
+        /* Final Row Centering Logic */
+        .month-grid > div:nth-child(29) {
+            grid-column: 3;
+        }
+        .month-grid > div:nth-child(30) {
+            grid-column: 5;
+        }
+
+        @media (max-width: 1024px) { 
+            .month-grid { grid-template-columns: repeat(4, 1fr); }
+            .month-grid > div:nth-child(29), .month-grid > div:nth-child(30) { grid-column: auto; }
+        }
+        @media (max-width: 640px) { 
+            .month-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+        }
+
+        .pie-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            width: 100%;
+        }
+
+        .day-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .pie-container {
+            width: 110px;
+            height: 110px;
+            position: relative;
+            cursor: pointer;
+            will-change: transform;
+            transition: scale 0.3s;
+        }
+
+        .pie-svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+            overflow: visible;
+            filter: drop-shadow(0 4px 12px rgba(0,0,0,0.1));
+        }
+
+        .pie-slice {
+            stroke-width: 0;
+            cursor: pointer;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s;
+        }
+
+        .pie-slice:hover {
+            filter: brightness(1.1) drop-shadow(0 0 10px var(--glow));
+            transform: scale(1.15);
+            z-index: 100;
+        }
+
+        .pie-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 30px;
+            height: 30px;
+            background: white;
+            border-radius: 50%;
+            border: 1px solid var(--border-soft);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Tooltip */
+        .pie-tooltip {
+            position: fixed;
+            pointer-events: none;
+            background: white;
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-soft);
+            padding: 0.8rem 1.1rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            color: var(--text-main);
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.2s, transform 0.2s;
+            box-shadow: var(--shadow-medium);
+        }
+
+        .pie-tooltip b { color: var(--tip-color, #333); font-weight: 800; }
+        .pie-tooltip.active { opacity: 1; transform: translateY(0); }
+
+    </style>
+</head>
+<body class="flex flex-col items-center p-6 sm:p-12 pb-32 relative min-h-screen">
+
+    <div class="bg-glow"></div>
+
+    <!-- Go Back -->
+    <button onclick="transitionTo('dashboard.html')" class="back-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+        </svg>
+        Back
+    </button>
+
+    <div class="text-center max-w-3xl mb-12 mt-16 header-text">
+        <nav class="text-xs font-medium text-gray-400 mb-6 tracking-widest uppercase flex justify-center items-center">
+            <a href="index.html" class="hover:text-main transition">Home</a>
+            <span class="mx-2">/</span>
+            <a href="dashboard.html" class="hover:text-main transition">Dashboard</a>
+            <span class="mx-2">/</span>
+            <span class="text-main">Monthly Tracker</span>
+        </nav>
+        <h1 class="font-display text-5xl md:text-6xl font-bold mb-4 tracking-tight hero-title">Monthly Health Map</h1>
+        <p class="text-gray-400 text-lg leading-relaxed mb-10">
+            Select a day below to update your metrics. Every entry is recorded in your 30-day visual ecosystem.
+        </p>
+
+        <!-- 30-Day Compact Selector -->
+        <div class="flex flex-wrap justify-center gap-2 max-w-2xl mx-auto mb-12 p-4 glass-card" id="daySelector">
+            <!-- generated 1-30 -->
+        </div>
+    </div>
+
+    <!-- Top Grid: 4 Core Metrics -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full max-w-7xl px-4 mt-8 cards-container">
+        
+        <!-- Steps -->
+        <div class="glass-card metric-card group cursor-text" onclick="document.getElementById('input-steps').focus()">
+            <h3 class="flex items-center gap-2 text-emerald-600 uppercase tracking-widest text-[0.65rem] font-black mb-8">
+                <i class="ph-bold ph-footprints text-base"></i> Daily Steps
+            </h3>
+            <div class="ring-container" id="ring-steps" style="--fill-color: var(--color-sage-green); --percentage: 0%;">
+                <div class="ring-content flex flex-col items-center">
+                    <input type="number" id="input-steps" value="0" class="block text-3xl font-bold text-main bg-transparent text-center w-28 outline-none border-b border-transparent focus:border-emerald-400/50 transition mb-1" placeholder="0">
+                    <span class="text-[0.6rem] text-muted uppercase tracking-widest font-black opacity-60">/ 10k Goal</span>
+                </div>
+            </div>
+            <p class="text-muted mt-8 text-xs font-bold uppercase tracking-widest group-focus-within:text-emerald-500/80 transition" id="msg-steps">Click to type</p>
+        </div>
+
+        <!-- Calories -->
+        <div class="glass-card metric-card group cursor-text" onclick="document.getElementById('input-calories').focus()">
+            <h3 class="flex items-center gap-2 text-orange-600 uppercase tracking-widest text-[0.65rem] font-black mb-8">
+                <i class="ph-bold ph-fire text-base"></i> Calories
+            </h3>
+            <div class="ring-container" id="ring-calories" style="--fill-color: #f87171; --percentage: 0%;">
+                <div class="ring-content flex flex-col items-center">
+                    <input type="number" id="input-calories" value="0" class="block text-3xl font-bold text-main bg-transparent text-center w-28 outline-none border-b border-transparent focus:border-orange-400/50 transition mb-1" placeholder="0">
+                    <span class="text-[0.6rem] text-muted uppercase tracking-widest font-black opacity-60">/ 2500 kcal</span>
+                </div>
+            </div>
+            <p class="text-muted mt-8 text-xs font-bold uppercase tracking-widest group-focus-within:text-orange-500/80 transition" id="msg-calories">Click to type</p>
+        </div>
+
+        <!-- Sleep -->
+        <div class="glass-card metric-card group cursor-text" onclick="document.getElementById('input-sleep').focus()">
+            <h3 class="flex items-center gap-2 text-purple-600 uppercase tracking-widest text-[0.65rem] font-black mb-8">
+                <i class="ph-bold ph-moon text-base"></i> Sleep (Hrs)
+            </h3>
+            <div class="ring-container" id="ring-sleep" style="--fill-color: var(--color-dusty-lavender); --percentage: 0%;">
+                <div class="ring-content flex flex-col items-center">
+                    <input type="number" step="0.1" id="input-sleep" value="0" class="block text-3xl font-bold text-main bg-transparent text-center w-28 outline-none border-b border-transparent focus:border-purple-400/50 transition mb-1" placeholder="0">
+                    <span class="text-[0.6rem] text-muted uppercase tracking-widest font-black opacity-60">/ 8h Goal</span>
+                </div>
+            </div>
+            <p class="text-muted mt-8 text-xs font-bold uppercase tracking-widest group-focus-within:text-purple-500/80 transition" id="msg-sleep">Click to type</p>
+        </div>
+
+        <!-- Hydration -->
+        <div class="glass-card metric-card group cursor-text" onclick="document.getElementById('input-water').focus()">
+            <h3 class="flex items-center gap-2 text-cyan-600 uppercase tracking-widest text-[0.65rem] font-black mb-8">
+                <i class="ph-bold ph-drop text-base"></i> Hydration (L)
+            </h3>
+            <div class="ring-container" id="ring-water" style="--fill-color: #2563eb; --percentage: 0%;">
+                <div class="ring-content flex flex-col items-center">
+                    <input type="number" step="0.1" id="input-water" value="0" class="block text-3xl font-bold text-main bg-transparent text-center w-28 outline-none border-b border-transparent focus:border-cyan-400/50 transition mb-1" placeholder="0">
+                    <span class="text-[0.6rem] text-muted uppercase tracking-widest font-black opacity-60">/ 3.0 L Goal</span>
+                </div>
+            </div>
+            <p class="text-muted mt-8 text-xs font-bold uppercase tracking-widest group-focus-within:text-cyan-500/80 transition" id="msg-water">Click to type</p>
+        </div>
+
+    </div>
+
+    <!-- Bottom Section: Monthly Pie Grid -->
+    <div class="w-full max-w-7xl mt-32 glass-card chart-card flex flex-col items-center">
+        <div class="text-center mb-10">
+            <h2 class="text-3xl font-bold tracking-tight mb-3 font-display">Monthly Goal Map</h2>
+            <p class="text-gray-400 text-sm max-w-md mx-auto">Click any day above to sync the editor. Hover indices below to trigger their physical gravity animation.</p>
+        </div>
+        
+        <div class="month-stage" id="monthStage">
+            <div class="month-grid" id="monthGrid">
+                <!-- 30 Pies generated by JS -->
+            </div>
+        </div>
+
+        <div class="mt-16 flex gap-8 text-[0.6rem] uppercase tracking-[0.3em] font-black opacity-30">
+            <div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full" style="background:#3b82f6"></div> Steps</div>
+            <div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full" style="background:#f87171"></div> Calories</div>
+            <div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full" style="background:#8b5cf6"></div> Sleep</div>
+            <div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full" style="background:#2563eb"></div> Water</div>
+        </div>
+    </div>
+
+    <!-- Tooltip -->
+    <div id="pieTooltip" class="pie-tooltip"></div>
+
+
+    <script>
+        // 1. FAST FADE-IN
+        gsap.to("body", { opacity: 1, duration: 1, ease: "power2.out" });
+
+        /* ═══════════════════════════════════════
+           MONTHLY PIE GRID LOGIC
+        ═══════════════════════════════════════ */
+        const metricsDef = [
+            { id: 'steps', label: 'Steps', color: 'var(--color-sage-green)', goal: 10000, unit: '' },
+            { id: 'calories', label: 'Calories', color: '#f87171', goal: 2500, unit: ' kcal' },
+            { id: 'sleep', label: 'Sleep', color: 'var(--color-dusty-lavender)', goal: 8, unit: ' hrs' },
+            { id: 'water', label: 'Hydration', color: '#2563eb', goal: 3, unit: ' L' }
+        ];
+
+        // Generate 30 days of randomized data
+        const monthlyData = Array.from({ length: 30 }, (_, i) => ({
+            day: i + 1,
+            vals: [
+                Math.floor(Math.random() * 8000) + 2000,
+                Math.floor(Math.random() * 2000) + 500,
+                Math.floor(Math.random() * 6) + 3,
+                Math.floor(Math.random() * 2) + 1
+            ],
+            isToday: (i === 29) // Let's say Day 30 is today
+        }));
+
+        const monthGrid = document.getElementById('monthGrid');
+        const daySelector = document.getElementById('daySelector');
+        const tooltip = document.getElementById('pieTooltip');
+        let currentDay = 30; // Default to Day 30
+
+        function initMonthCharts() {
+            monthGrid.innerHTML = '';
+            daySelector.innerHTML = '';
+            
+            monthlyData.forEach((data) => {
+                // 1. Grid Pie
+                const wrapper = document.createElement('div');
+                wrapper.className = 'pie-wrapper';
+                const label = document.createElement('span');
+                label.className = 'day-label';
+                label.innerText = `Day ${data.day}`;
+                const container = document.createElement('div');
+                container.className = 'pie-container';
+                container.id = `pie-day-${data.day}`;
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('viewBox', '0 0 100 100');
+                svg.className = 'pie-svg';
+                svg.id = `svg-day-${data.day}`;
+                const center = document.createElement('div');
+                center.className = 'pie-center';
+                container.appendChild(svg);
+                container.appendChild(center);
+                wrapper.appendChild(label);
+                wrapper.appendChild(container);
+                monthGrid.appendChild(wrapper);
+
+                renderPie(data);
+                setupBouncyAnimation(container);
+
+                // 2. Day Selector Button
+                const btn = document.createElement('button');
+                btn.className = `w-8 h-8 rounded-lg flex items-center justify-center text-[0.65rem] font-bold transition-all ${data.day === currentDay ? 'bg-main text-white' : 'bg-main/5 text-muted hover:bg-main/10'}`;
+                btn.innerText = data.day;
+                btn.id = `btn-day-${data.day}`;
+                btn.onclick = () => selectDay(data.day);
+                daySelector.appendChild(btn);
+            });
+        }
+
+        function selectDay(day) {
+            // Update old button
+            const oldBtn = document.getElementById(`btn-day-${currentDay}`);
+            if(oldBtn) oldBtn.className = 'w-8 h-8 rounded-lg flex items-center justify-center text-[0.65rem] font-bold transition-all bg-white/5 text-gray-400 hover:bg-white/10';
+            
+            currentDay = day;
+            const data = monthlyData[day-1];
+            
+            // Update new button
+            const newBtn = document.getElementById(`btn-day-${day}`);
+            if(newBtn) newBtn.className = 'w-8 h-8 rounded-lg flex items-center justify-center text-[0.65rem] font-bold transition-all bg-white text-black scale-110';
+
+            // Load values to inputs
+            const inputs = ['steps', 'calories', 'sleep', 'water'];
+            inputs.forEach((id, i) => {
+                const el = document.getElementById(`input-${id}`);
+                el.value = data.vals[i];
+                el.dispatchEvent(new Event('input', { bubbles: true })); // Trigger visual ring update
+            });
+            
+            // Highlight the pie in the grid
+            gsap.to(`#pie-day-${day}`, { borderColor: 'white', duration: 0.3 });
+        }
+
+        function renderPie(dayData) {
+            const svg = document.getElementById(`svg-day-${dayData.day}`);
+            if(!svg) return;
+            let vals = dayData.vals;
+            let totalActivity = 0;
+            const scores = metricsDef.map((m, i) => {
+                const val = vals[i];
+                const pctOfGoal = Math.min((val / m.goal) * 100, 100);
+                totalActivity += pctOfGoal;
+                return { ...m, val, pctOfGoal };
+            });
+            const finalSlices = scores.map(s => {
+                const slicePct = totalActivity === 0 ? 25 : (s.pctOfGoal / totalActivity) * 100;
+                return { ...s, slicePct };
+            });
+            svg.innerHTML = '';
+            let cumulativePercent = 0;
+            finalSlices.forEach(slice => {
+                const pathData = getCoordinatesForPercent(cumulativePercent, cumulativePercent + slice.slicePct);
+                cumulativePercent += slice.slicePct;
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', pathData);
+                path.setAttribute('fill', slice.color);
+                path.setAttribute('class', 'pie-slice');
+                path.style.setProperty('--glow', slice.color);
+                path.addEventListener('mouseenter', () => {
+                    tooltip.innerHTML = `<strong>Day ${dayData.day}</strong><br><b style="color:${slice.color}">${slice.label}</b>: ${slice.val}${slice.unit}<br><span style="opacity:0.6;font-size:0.65rem">${slice.slicePct.toFixed(1)}% weight</span>`;
+                    tooltip.classList.add('active');
+                });
+                path.addEventListener('mousemove', (e) => {
+                    tooltip.style.left = (e.clientX + 15) + 'px';
+                    tooltip.style.top = (e.clientY + 15) + 'px';
+                });
+                path.addEventListener('mouseleave', () => tooltip.classList.remove('active'));
+                svg.appendChild(path);
+            });
+        }
+
+        function getCoordinatesForPercent(startPct, endPct) {
+            const startX = Math.cos(2 * Math.PI * (startPct / 100));
+            const startY = Math.sin(2 * Math.PI * (startPct / 100));
+            const endX = Math.cos(2 * Math.PI * (endPct / 100));
+            const endY = Math.sin(2 * Math.PI * (endPct / 100));
+            const r = 45; const cx = 50; const cy = 50;
+            const x1 = cx + startX * r; const y1 = cy + startY * r;
+            const x2 = cx + endX * r;   const y2 = cy + endY * r;
+            const largeArcFlag = endPct - startPct > 50 ? 1 : 0;
+            return `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArcFlag} 1 ${x2} ${y2} Z`;
+        }
+
+        /* ═══════════════════════════════════════
+           BOUNCY BALL PHYSICS (3-BOUNCE)
+        ═══════════════════════════════════════ */
+        function setupBouncyAnimation(el) {
+            let hasFallen = false;
+            let returnTimeout = null;
+
+            el.addEventListener('mouseenter', () => {
+                if (returnTimeout) { clearTimeout(returnTimeout); returnTimeout = null; }
+                if (hasFallen) return; 
+                hasFallen = true;
+
+                gsap.to(el, { scale: 1.12, duration: 0.3, ease: "power3.out" });
+
+                const tl = gsap.timeline();
+                
+                // Fall
+                tl.to(el, { y: 280, duration: 0.7, ease: "power3.in" });
+                
+                // Bounce 1
+                tl.to(el, { y: 240, duration: 0.35, ease: "power2.out" });
+                tl.to(el, { y: 280, duration: 0.3, ease: "power2.in" });
+
+                // Bounce 2
+                tl.to(el, { y: 260, duration: 0.25, ease: "power2.out" });
+                tl.to(el, { y: 280, duration: 0.2, ease: "power2.in" });
+
+                // Bounce 3
+                tl.to(el, { y: 272, duration: 0.15, ease: "power2.out" });
+                tl.to(el, { y: 280, duration: 0.1, ease: "power2.in" });
+
+                // Settle
+                tl.to(el, { scale: 0.9, duration: 0.4, ease: "back.out(2)" });
+
+                // Squash impacts
+                tl.to(el, { scaleX: 1.25, scaleY: 0.75, duration: 0.1, yoyo: true, repeat: 1 }, "-=1.2");
+                tl.to(el, { scaleX: 1.15, scaleY: 0.85, duration: 0.08, yoyo: true, repeat: 1 }, "-=0.4");
+            });
+
+            el.addEventListener('mouseleave', () => {
+                if (!hasFallen) return;
+                returnTimeout = setTimeout(() => {
+                    gsap.to(el, {
+                        y: 0, scale: 1, duration: 1.5,
+                        ease: "elastic.out(1, 0.75)",
+                        onComplete: () => { hasFallen = false; }
+                    });
+                }, 2000);
+            });
+        }
+
+        /* ═══════════════════════════════════════
+           LIVE DATA HANDLER
+        ═══════════════════════════════════════ */
+        function setupLiveInput(id, goal, successMsg) {
+            const inputEl = document.getElementById(`input-${id}`);
+            const ringEl = document.getElementById(`ring-${id}`);
+            const msgEl = document.getElementById(`msg-${id}`);
+
+            const updateRing = () => {
+                let val = parseFloat(inputEl.value) || 0;
+                let pct = Math.min((val / goal) * 100, 100);
+                ringEl.style.setProperty('--percentage', `${pct}%`);
+                if(pct >= 100) msgEl.innerText = successMsg;
+                else if(pct > 0) msgEl.innerText = "Keep going!";
+                else msgEl.innerText = `Click to type`;
+            };
+
+            inputEl.addEventListener('input', () => {
+                updateRing();
+                // Update specific day (Day 30) data
+                monthlyData[29].vals[metricsDef.findIndex(m => m.id === id)] = parseFloat(inputEl.value) || 0;
+                renderPie(monthlyData[29]);
+            });
+            updateRing();
+        }
+
+        setupLiveInput('steps', 10000, "Goal Crushed!");
+        setupLiveInput('calories', 2500, "Daily Fuel Acquired!");
+        setupLiveInput('sleep', 8.0, "Fully Rested!");
+        setupLiveInput('water', 3.0, "Hydration Maxed!");
+
+        initMonthCharts();
+
+
+
+
+        // Entrance Animations
+        gsap.from(".header-text", { y: -30, opacity: 0, duration: 1, delay: 0.1, ease: "power3.out" });
+        gsap.from(".cards-container > div", { y: 50, opacity: 0, duration: 0.8, stagger: 0.12, delay: 0.3, ease: "power3.out" });
+        
+        // Entrance Month Grid (Staggered)
+        gsap.from(".pie-wrapper", { 
+            scale: 0.8, opacity: 0, y: 30,
+            duration: 0.8, stagger: 0.03, delay: 1,
+            ease: "back.out(1.5)" 
+        });
+
+        // Initialize Today (Day 30) with mock data + sync the inputs
+        setTimeout(() => {
+            const sIn = document.getElementById('input-steps');
+            const cIn = document.getElementById('input-calories');
+            const wIn = document.getElementById('input-water');
+            sIn.value = 8200; sIn.dispatchEvent(new Event('input'));
+            cIn.value = 1450; cIn.dispatchEvent(new Event('input'));
+            wIn.value = 1.2;  wIn.dispatchEvent(new Event('input'));
+        }, 1800);
+
+        window.transitionTo = function(url) {
+            gsap.to("body", { opacity: 0, duration: 0.5, ease: "power2.inOut", onComplete: () => window.location.href = url });
+        }
+    </script>
+    <script src="cursor.js"></script>
+</body>
+</html>
+
+
